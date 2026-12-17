@@ -89,7 +89,11 @@ export const sectionsField = defineField({
         title,
         of: types.map((type) => type.name),
       })),
-      views: [{name: 'list'}],
+      // 720x480 screenshots of the website's section catalogue, one per type.
+      views: [
+        {name: 'grid', previewImageUrl: (type) => `/static/sections/${type}.jpg`},
+        {name: 'list'},
+      ],
     },
   },
   validation: (rule) =>

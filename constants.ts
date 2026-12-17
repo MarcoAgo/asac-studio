@@ -6,6 +6,13 @@ export const DATASETS = {
   DEVELOPMENT: 'development',
 } as const
 
+// Change it when the association's domain is connected.
+export const WEBSITE_URL = 'https://amicidelcuorescaligera.netlify.app'
+
+// Every section with sample contents, served by the website's code.
+export const SECTION_CATALOGUE_PATH = 'guida-sezioni'
+export const SECTION_CATALOGUE_URL = `${WEBSITE_URL}/it/${SECTION_CATALOGUE_PATH}`
+
 // For the client calls made by custom validations.
 export const API_VERSION = '2025-02-19'
 

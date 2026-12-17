@@ -1,5 +1,6 @@
 import {DocumentIcon} from '@sanity/icons/Document'
 import {defineField, defineType} from 'sanity'
+import {SECTION_CATALOGUE_PATH} from '../../constants'
 import {languageField, seoField} from '../fields'
 import {sectionsField} from '../sections'
 import {isUniqueInLanguage, slugifyPath} from '../slug'
@@ -43,6 +44,9 @@ export const pageType = defineType({
           }
           if (RESERVED_PREFIXES.some((prefix) => path.startsWith(prefix))) {
             return 'Gli indirizzi che iniziano con "eventi/" o "news/" sono riservati a eventi e notizie.'
+          }
+          if (path === SECTION_CATALOGUE_PATH) {
+            return 'Questo indirizzo è riservato alla guida alle sezioni.'
           }
           return true
         }),
