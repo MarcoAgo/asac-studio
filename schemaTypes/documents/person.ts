@@ -1,4 +1,4 @@
-import {UserIcon} from '@sanity/icons'
+import {UserIcon} from '@sanity/icons/User'
 import {defineField, defineType} from 'sanity'
 import {orderField} from '../fields'
 import {PERSON_GROUPS, titleOf} from '../lists'

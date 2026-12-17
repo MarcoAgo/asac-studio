@@ -1,4 +1,6 @@
-import {BillIcon, CreditCardIcon, HeartFilledIcon} from '@sanity/icons'
+import {BillIcon} from '@sanity/icons/Bill'
+import {CreditCardIcon} from '@sanity/icons/CreditCard'
+import {HeartFilledIcon} from '@sanity/icons/HeartFilled'
 import {defineArrayMember, defineField} from 'sanity'
 import {actionsField, defineSection, introField, titleField} from './defineSection'
 

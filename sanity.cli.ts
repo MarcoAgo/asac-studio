@@ -6,6 +6,8 @@ export default defineCliConfig({
     projectId: PROJECT_ID,
     dataset: DATASETS.PRODUCTION,
   },
+  // `npm run deploy` publishes the Studio at https://asac.sanity.studio
+  studioHost: 'asac',
   deployment: {
     /**
      * Enable auto-updates for studios.

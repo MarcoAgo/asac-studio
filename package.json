@@ -10,17 +10,18 @@
     "deploy-graphql": "sanity graphql deploy",
     "dev": "sanity dev",
     "start": "sanity start",
-    "typegen": "sanity schema extract --workspace production --enforce-required-fields && sanity typegen generate"
+    "typegen": "sanity schema extract --workspace production --enforce-required-fields --force && sanity typegen generate"
   },
   "keywords": [
     "sanity"
   ],
   "dependencies": {
+    "@sanity/icons": "^5.4.0",
     "@sanity/locale-it-it": "^1.1.36",
-    "@sanity/vision": "^6.21.0",
+    "@sanity/vision": "^6.24.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "sanity": "^6.21.0",
+    "sanity": "^6.24.0",
     "styled-components": "^6.1.18"
   },
   "devDependencies": {

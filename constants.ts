@@ -26,4 +26,8 @@ export const singletonId = (type: string, language: string = DEFAULT_LANGUAGE) =
 // Created only by the website (form submissions), never from the Studio.
 export const SITE_CREATED_TYPES = new Set(['request'])
 
+// In the schema but not read by the website yet: kept out of the menus, so
+// nobody fills in something with no effect.
+export const UNUSED_TYPES = new Set(['uiStrings', 'redirect', 'language'])
+
 export const SINGLETON_ACTIONS = new Set(['publish', 'discardChanges', 'restore'])

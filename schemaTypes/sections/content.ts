@@ -1,12 +1,10 @@
-import {
-  BookIcon,
-  HelpCircleIcon,
-  OlistIcon,
-  RocketIcon,
-  SparklesIcon,
-  SplitHorizontalIcon,
-  ThListIcon,
-} from '@sanity/icons'
+import {BookIcon} from '@sanity/icons/Book'
+import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
+import {OlistIcon} from '@sanity/icons/Olist'
+import {RocketIcon} from '@sanity/icons/Rocket'
+import {SparklesIcon} from '@sanity/icons/Sparkles'
+import {SplitHorizontalIcon} from '@sanity/icons/SplitHorizontal'
+import {ThListIcon} from '@sanity/icons/ThList'
 import {defineArrayMember, defineField} from 'sanity'
 import {parentOf} from '../fields'
 import {

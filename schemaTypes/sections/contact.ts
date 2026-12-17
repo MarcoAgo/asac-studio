@@ -1,4 +1,6 @@
-import {CommentIcon, EnvelopeIcon, PinIcon} from '@sanity/icons'
+import {CommentIcon} from '@sanity/icons/Comment'
+import {EnvelopeIcon} from '@sanity/icons/Envelope'
+import {PinIcon} from '@sanity/icons/Pin'
 import {defineArrayMember, defineField} from 'sanity'
 import {FORM_TYPES} from '../lists'
 import {defineSection, titleField} from './defineSection'

@@ -8,6 +8,7 @@ import {
   SINGLETON_ACTIONS,
   SINGLETON_TYPES,
   SITE_CREATED_TYPES,
+  UNUSED_TYPES,
 } from './constants'
 import {schemaTypes} from './schemaTypes'
 import {structure} from './structure'
@@ -30,10 +31,13 @@ const baseConfig = {
   plugins: [structureTool({structure}), visionTool(), itITLocale()],
   schema: {
     types: schemaTypes,
-    // Singletons and form submissions never appear in the "create new" menus.
+    // Singletons, form submissions and unused types never appear in the "create new" menus.
     templates: (templates: Template[]) =>
       templates.filter(
-        ({schemaType}) => !SINGLETON_TYPES.has(schemaType) && !SITE_CREATED_TYPES.has(schemaType),
+        ({schemaType}) =>
+          !SINGLETON_TYPES.has(schemaType) &&
+          !SITE_CREATED_TYPES.has(schemaType) &&
+          !UNUSED_TYPES.has(schemaType),
       ),
   },
   document: {

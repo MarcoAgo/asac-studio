@@ -1,4 +1,5 @@
-import {HomeIcon, PresentationIcon} from '@sanity/icons'
+import {HomeIcon} from '@sanity/icons/Home'
+import {PresentationIcon} from '@sanity/icons/Presentation'
 import {defineField} from 'sanity'
 import {actionsField, defineSection} from './defineSection'
 

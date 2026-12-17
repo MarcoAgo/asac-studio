@@ -1,4 +1,4 @@
-import {CalendarIcon} from '@sanity/icons'
+import {CalendarIcon} from '@sanity/icons/Calendar'
 import {defineField, defineType} from 'sanity'
 import {languageField, parentOf, seoField} from '../fields'
 import {EVENT_CATEGORIES, titleOf} from '../lists'

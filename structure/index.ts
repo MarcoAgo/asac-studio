@@ -1,4 +1,5 @@
-import {CogIcon, MenuIcon, TranslateIcon} from '@sanity/icons'
+import {CogIcon} from '@sanity/icons/Cog'
+import {MenuIcon} from '@sanity/icons/Menu'
 import type {ComponentType} from 'react'
 import type {StructureBuilder, StructureResolver} from 'sanity/structure'
 import {singletonId} from '../constants'
@@ -57,6 +58,7 @@ const splitBy = (
     )
 
 // Menu from piano-infrastruttura §4: contents — requests — site-wide settings.
+// Types the website does not read yet (`UNUSED_TYPES`) are left out.
 export const structure: StructureResolver = (S) =>
   S.list()
     .title('Contenuti')
@@ -95,8 +97,5 @@ export const structure: StructureResolver = (S) =>
       splitBy(S, 'request', 'Richieste', 'status', REQUEST_STATUSES),
       S.divider(),
       singleton(S, 'navigation', 'Navigazione', MenuIcon),
-      singleton(S, 'uiStrings', "Testi dell'interfaccia", TranslateIcon),
       singleton(S, 'settings', 'Impostazioni', CogIcon),
-      S.documentTypeListItem('redirect').title('Redirect'),
-      S.documentTypeListItem('language').title('Lingue'),
     ])

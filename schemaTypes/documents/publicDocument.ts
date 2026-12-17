@@ -1,4 +1,4 @@
-import {DownloadIcon} from '@sanity/icons'
+import {DownloadIcon} from '@sanity/icons/Download'
 import {defineField, defineType} from 'sanity'
 import {parentOf} from '../fields'
 import {DOCUMENT_CATEGORIES, titleOf, UNDATED_DOCUMENT_CATEGORIES} from '../lists'

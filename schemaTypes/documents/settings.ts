@@ -1,4 +1,4 @@
-import {CogIcon} from '@sanity/icons'
+import {CogIcon} from '@sanity/icons/Cog'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 const PHONE_PATTERN = /^\+?[\d\s./-]{6,20}$/
@@ -152,9 +152,12 @@ export const settingsType = defineType({
       rows: 3,
       group: 'support',
     }),
+    // Hidden until the website reads them: today the link goes in the "Online"
+    // section of the Sostienici page.
     defineField({
       name: 'paypalUrl',
       title: 'Link PayPal per le donazioni',
+      hidden: true,
       type: 'url',
       group: 'support',
       validation: (rule) => rule.uri({scheme: ['https']}),
@@ -162,6 +165,7 @@ export const settingsType = defineType({
     defineField({
       name: 'satispayUrl',
       title: 'Link Satispay per le donazioni',
+      hidden: true,
       type: 'url',
       group: 'support',
       validation: (rule) => rule.uri({scheme: ['https']}),
