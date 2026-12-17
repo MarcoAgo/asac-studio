@@ -1,6 +1,6 @@
 import {DocumentIcon} from '@sanity/icons/Document'
 import {defineField, defineType} from 'sanity'
-import {SECTION_CATALOGUE_PATH} from '../../constants'
+import {CORE_PAGES, publishedId, SECTION_CATALOGUE_PATH} from '../../constants'
 import {languageField, seoField} from '../fields'
 import {sectionsField} from '../sections'
 import {isUniqueInLanguage, slugifyPath} from '../slug'
@@ -16,7 +16,7 @@ export const pageType = defineType({
   icon: DocumentIcon,
   groups: [
     {name: 'content', title: 'Contenuto', default: true},
-    {name: 'seo', title: 'SEO'},
+    {name: 'seo', title: 'Google'},
   ],
   fields: [
     defineField({
@@ -35,6 +35,7 @@ export const pageType = defineType({
       type: 'slug',
       group: 'content',
       options: {source: 'title', slugify: slugifyPath, isUnique: isUniqueInLanguage},
+      readOnly: ({document}) => CORE_PAGES.has(publishedId(document?._id ?? '')),
       validation: (rule) =>
         rule.required().custom((value) => {
           const path = value?.current

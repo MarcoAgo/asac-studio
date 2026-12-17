@@ -11,7 +11,7 @@ export const newsType = defineType({
   icon: BulbOutlineIcon,
   groups: [
     {name: 'content', title: 'Contenuto', default: true},
-    {name: 'seo', title: 'SEO'},
+    {name: 'seo', title: 'Google'},
   ],
   fields: [
     defineField({

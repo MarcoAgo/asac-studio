@@ -9,6 +9,9 @@ export const DATASETS = {
 // Change it when the association's domain is connected.
 export const WEBSITE_URL = 'https://amicidelcuorescaligera.netlify.app'
 
+// What the preview of the `development` workspace shows.
+export const LOCAL_WEBSITE_URL = 'http://localhost:3000'
+
 // Every section with sample contents, served by the website's code.
 export const SECTION_CATALOGUE_PATH = 'guida-sezioni'
 export const SECTION_CATALOGUE_URL = `${WEBSITE_URL}/it/${SECTION_CATALOGUE_PATH}`
@@ -36,5 +39,23 @@ export const SITE_CREATED_TYPES = new Set(['request'])
 // In the schema but not read by the website yet: kept out of the menus, so
 // nobody fills in something with no effect.
 export const UNUSED_TYPES = new Set(['uiStrings', 'redirect', 'language'])
+
+// The pages the menu and the links rely on: always there, always at the same
+// address. Only their contents change from the Studio.
+export const CORE_PAGES = new Set([
+  'page-home',
+  'page-association',
+  'page-transparency',
+  'page-activities',
+  'page-events',
+  'page-news',
+  'page-support',
+  'page-contacts',
+  'page-membership',
+  'page-privacy',
+])
+export const CORE_PAGE_BLOCKED_ACTIONS = new Set(['delete', 'unpublish', 'duplicate'])
+
+export const publishedId = (id: string) => id.replace(/^drafts\./, '')
 
 export const SINGLETON_ACTIONS = new Set(['publish', 'discardChanges', 'restore'])

@@ -1,7 +1,7 @@
 import type {ComponentType} from 'react'
 import {defineArrayMember, defineField, defineType, type FieldDefinition} from 'sanity'
 import {SectionInput} from '../../components/SectionInput'
-import {appearanceFieldset, sectionFields} from '../fields'
+import {sectionFields, sectionFieldsets} from '../fields'
 
 type SectionConfig = {
   name: string
@@ -30,7 +30,7 @@ export const defineSection = ({
     type: 'object',
     icon,
     components: {input: SectionInput},
-    fieldsets: [appearanceFieldset],
+    fieldsets: sectionFieldsets,
     fields: [...fields, ...sectionFields],
     preview: {
       select: {heading: previewField, hidden: 'hidden'},

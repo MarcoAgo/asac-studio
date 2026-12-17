@@ -12,7 +12,7 @@ export const eventType = defineType({
   groups: [
     {name: 'content', title: 'Contenuto', default: true},
     {name: 'practical', title: 'Informazioni pratiche'},
-    {name: 'seo', title: 'SEO'},
+    {name: 'seo', title: 'Google'},
   ],
   fields: [
     defineField({

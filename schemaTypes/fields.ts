@@ -25,7 +25,7 @@ export const languageField = defineField({
 
 export const seoField = defineField({
   name: 'seo',
-  title: 'SEO',
+  title: 'Google e condivisione',
   type: 'seo',
   group: 'seo',
 })
@@ -38,11 +38,10 @@ export const orderField = defineField({
   validation: (rule) => rule.integer().min(0),
 })
 
-export const appearanceFieldset = {
-  name: 'appearance',
-  title: 'Aspetto e posizione',
-  options: {collapsible: true, collapsed: true},
-}
+export const sectionFieldsets = [
+  {name: 'appearance', title: 'Aspetto', options: {collapsible: true, collapsed: true}},
+  {name: 'advanced', title: 'Avanzate', options: {collapsible: true, collapsed: true}},
+]
 
 // Options shared by every page builder section (piano-infrastruttura §4).
 export const sectionFields: FieldDefinition[] = [
@@ -59,7 +58,7 @@ export const sectionFields: FieldDefinition[] = [
     title: 'Bordo curvo',
     description: 'Un accento: al massimo una o due sezioni per pagina, sui passaggi importanti.',
     type: 'boolean',
-    fieldset: 'appearance',
+    fieldset: 'advanced',
     initialValue: false,
   }),
   defineField({
@@ -68,7 +67,7 @@ export const sectionFields: FieldDefinition[] = [
     description:
       'Facoltativa. Permette di linkare direttamente questa sezione (es. "moduli" → /pagina#moduli). Solo lettere minuscole, numeri e trattini.',
     type: 'string',
-    fieldset: 'appearance',
+    fieldset: 'advanced',
     validation: (rule) =>
       rule.regex(ANCHOR_PATTERN, {name: 'lettere minuscole, numeri e trattini'}),
   }),

@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField} from 'sanity'
+import {PLACEHOLDER_START} from '../../templates/placeholder'
 import {
   activityGridType,
   documentListType,
@@ -102,6 +103,9 @@ export const sectionsField = defineField({
       if (!visible.length) return true
       if (!rendersHeading(visible[0])) {
         return 'La prima sezione deve essere un\'intestazione: "Intestazione pagina", "Apertura della home" o "Contatti rapidi" come titolo principale.'
+      }
+      if (JSON.stringify(visible).includes(PLACEHOLDER_START)) {
+        return 'Ci sono ancora testi da scrivere: cerca quelli tra parentesi quadre, come "[Scrivi qui il titolo]".'
       }
       if (visible.filter(rendersHeading).length > 1) {
         return 'Una pagina può avere un solo titolo principale: tieni una sola intestazione.'

@@ -3,10 +3,11 @@ import {defineField, defineType} from 'sanity'
 
 export const seoType = defineType({
   name: 'seo',
-  title: 'SEO',
+  title: 'Google e condivisione',
   type: 'object',
   icon: SearchIcon,
   options: {collapsible: true, collapsed: false},
+  fieldsets: [{name: 'advanced', title: 'Avanzate', options: {collapsible: true, collapsed: true}}],
   fields: [
     defineField({
       name: 'title',
@@ -34,12 +35,14 @@ export const seoType = defineType({
     }),
     defineField({
       name: 'noIndex',
+      fieldset: 'advanced',
       title: 'Nascondi dai motori di ricerca',
       type: 'boolean',
       initialValue: false,
     }),
     defineField({
       name: 'canonicalUrl',
+      fieldset: 'advanced',
       title: 'Indirizzo canonico',
       description: 'Solo se lo stesso contenuto è pubblicato anche altrove. Di solito resta vuoto.',
       type: 'url',
