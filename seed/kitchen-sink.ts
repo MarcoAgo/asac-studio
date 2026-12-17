@@ -1,22 +1,33 @@
 /**
  * Kitchen sink for QA and axe tests (piano-infrastruttura §4): sample
  * documents and a page that uses every section, in the `development` dataset
- * only. Uploads no assets, so no images or PDFs: sample content only.
+ * only, plus the prototype's home and empty pages for the menu. Uploads the
+ * prototype's sample photos from the website repo; no PDFs.
  *
  *   npx sanity exec seed/kitchen-sink.ts --with-user-token -- \
  *     --dataset development [--strings ../asac-website/app/i18n/it/_common.json]
  *
  * Re-running replaces the same documents (fixed IDs).
  */
-import {randomUUID} from 'node:crypto'
-import {existsSync, readFileSync} from 'node:fs'
+import {createReadStream, existsSync, readFileSync} from 'node:fs'
+import {basename} from 'node:path'
 import {getCliClient} from 'sanity/cli'
-import {API_VERSION, DATASETS, DEFAULT_LANGUAGE, singletonId} from '../constants'
-
-const arg = (name: string) => {
-  const index = process.argv.indexOf(`--${name}`)
-  return index === -1 ? undefined : process.argv[index + 1]
-}
+import {API_VERSION, DATASETS, singletonId} from '../constants'
+import {
+  PAGES,
+  arg,
+  external,
+  fact,
+  figure,
+  heading,
+  key,
+  keyed,
+  language,
+  page,
+  paragraphs,
+  ref,
+  toPage,
+} from './helpers'
 
 const dataset = arg('dataset')
 if (dataset !== DATASETS.DEVELOPMENT) {
@@ -28,36 +39,26 @@ const client = getCliClient({apiVersion: API_VERSION}).withConfig({dataset})
 
 // --- helpers ---------------------------------------------------------------
 
-const key = () => randomUUID().slice(0, 12)
-const keyed = <T extends object>(items: T[]) => items.map((item) => ({_key: key(), ...item}))
-const ref = (id: string) => ({_type: 'reference', _ref: id})
+// The prototype's engraved sample photos, from the website repo. Uploading
+// the same file again reuses its asset.
+const SAMPLE_PHOTOS = '../asac-website/public/images/sample'
 
-const paragraphs = (...texts: string[]) =>
-  texts.map((text) => ({
-    _type: 'block',
-    _key: key(),
-    style: 'normal',
-    markDefs: [],
-    children: [{_type: 'span', _key: key(), text, marks: []}],
-  }))
+const uploadPhoto = async (name: string) => {
+  const path = `${SAMPLE_PHOTOS}/${name}-inc.jpg`
+  const asset = await client.assets.upload('image', createReadStream(path), {
+    filename: basename(path),
+  })
+  return asset._id
+}
 
-const heading = (style: 'h2' | 'h3', text: string) => ({...paragraphs(text)[0], style})
+const photos = {
+  square: await uploadPhoto('piazza'),
+  screening: await uploadPhoto('screening'),
+  meeting: await uploadPhoto('incontro'),
+  office: await uploadPhoto('sede'),
+}
 
-const toPage = (id: string, label: string, style = 'button', anchor?: string) => ({
-  _type: 'action',
-  label,
-  style,
-  link: {_type: 'link', type: 'internal', internal: ref(id), ...(anchor && {anchor})},
-})
-
-const external = (url: string, label: string, style = 'button') => ({
-  _type: 'action',
-  label,
-  style,
-  link: {_type: 'link', type: 'external', external: url},
-})
-
-const fact = (label: string, value: string) => ({_type: 'factRow', label, value})
+const SAMPLE_CAPTION = 'Foto di esempio generata con AI, incisa con lo stesso inchiostro del cuore.'
 
 const daysFromNow = (days: number, hour = 9) => {
   const date = new Date()
@@ -65,8 +66,6 @@ const daysFromNow = (days: number, hour = 9) => {
   date.setUTCHours(hour - 1, 0, 0, 0)
   return date.toISOString()
 }
-
-const language = {language: DEFAULT_LANGUAGE}
 
 // i18next JSON → flat entries ("nav.join"), as read by the website.
 const flatten = (value: unknown, prefix = ''): {key: string; text: string}[] =>
@@ -78,23 +77,52 @@ const flatten = (value: unknown, prefix = ''): {key: string; text: string}[] =>
 
 // --- documents -------------------------------------------------------------
 
-const PAGES = {
-  home: 'page-home',
-  kitchenSink: 'page-kitchen-sink',
-  contacts: 'page-contacts',
-  membership: 'page-membership',
-  privacy: 'page-privacy',
+const ACTIVITY_PHOTOS: Record<string, ReturnType<typeof figure>> = {
+  square: figure(
+    photos.square,
+    'Volontari a un gazebo di prevenzione in una piazza di Verona',
+    SAMPLE_CAPTION,
+  ),
+  walk: figure(
+    photos.screening,
+    "Una cardiologa esegue un'ecografia a una bambina, accanto alla madre",
+    SAMPLE_CAPTION,
+  ),
+  meeting: figure(
+    photos.meeting,
+    'Un convegno in un auditorium pieno, un relatore parla dal palco',
+    SAMPLE_CAPTION,
+  ),
 }
 
 const activities = [
-  ['walk', 'Camminate', 'In gruppo, al passo di tutti.', 'Tutti', 'Ritrovo alla partenza'],
-  ['square', 'In piazza', 'Giornate di prevenzione nelle piazze.', 'Tutti', 'Passa al gazebo'],
-  ['meeting', 'Incontri', 'Serate con cardiologi e specialisti.', 'Tutti', 'Ingresso libero'],
+  [
+    'square',
+    'In piazza',
+    'Giornate di prevenzione nelle piazze di Verona: misuriamo la pressione, rispondiamo alle domande e spieghiamo come proteggere il cuore.',
+    'Tutti',
+    'Passa al gazebo',
+  ],
+  [
+    'walk',
+    'Screening',
+    'Controlli gratuiti con medici volontari, anche per i più piccoli, per scoprire presto ciò che si può curare.',
+    'Tutti',
+    'Su prenotazione',
+  ],
+  [
+    'meeting',
+    'Incontri',
+    'Serate e convegni con cardiologi e specialisti: per conoscere i fattori di rischio e riconoscere i segnali del cuore.',
+    'Tutti',
+    'Ingresso libero',
+  ],
   ['sport', 'Eventi sportivi', 'Corse e gare non competitive.', 'Tutti', 'Iscrizione sul posto'],
 ].map(([category, title, text, audience, howToTakePart], index) => ({
   _id: `seed-activity-${category}`,
   _type: 'activity',
   title,
+  ...(ACTIVITY_PHOTOS[category] && {image: ACTIVITY_PHOTOS[category]}),
   slug: {_type: 'slug', current: category},
   description: paragraphs(text),
   audience,
@@ -105,10 +133,12 @@ const activities = [
 
 const events = [
   [-30, 'walk', 'Camminata d’autunno (passata)', 'Parco delle Colombare'],
-  [10, 'walk', 'Camminata della salute', 'Lungadige San Giorgio'],
-  [24, 'sport', 'Corsa per il cuore', 'Parco delle Mura'],
-  [40, 'meeting', 'Il cuore in inverno', 'Sede'],
-  [60, 'square', 'Il cuore in piazza', 'Piazza delle Erbe'],
+  [5, 'sport', 'Corsa per il cuore', 'Parco delle Mura'],
+  [19, 'walk', 'Camminata di Santa Lucia', 'Piazza Bra'],
+  [40, 'meeting', 'Il cuore in inverno', 'Sede ASAC'],
+  [61, 'walk', 'Cuori in cammino', 'Ponte Pietra'],
+  [95, 'walk', 'Primavera alle Torricelle', 'Torricelle'],
+  [120, 'square', 'Il cuore in piazza', 'Piazza delle Erbe'],
 ].map(([days, category, title, location], index) => ({
   _id: `seed-event-${index + 1}`,
   _type: 'event',
@@ -126,9 +156,10 @@ const events = [
 }))
 
 const news = [
-  ['events', 'La giornata del cuore in piazza, com’è andata'],
-  ['prevention', 'Screening per i più piccoli: le nuove date'],
-  ['newsletter', 'Il notiziario d’autunno'],
+  ['events', 'Le date delle camminate d’inverno'],
+  ['association', 'Il 5×1000 dell’anno scorso, voce per voce'],
+  ['newsletter', 'Il notiziario d’autunno, da sfogliare in PDF'],
+  ['prevention', 'Misurare la pressione: perché farlo una volta al mese'],
 ].map(([tag, title], index) => ({
   _id: `seed-news-${index + 1}`,
   _type: 'news',
@@ -310,28 +341,128 @@ const kitchenSinkSections = [
   },
 ]
 
-const page = (id: string, title: string, slug: string, sections: object[]) => ({
-  _id: id,
-  _type: 'page',
-  ...language,
-  title,
-  slug: {_type: 'slug', current: slug},
-  sections: keyed(sections),
-})
-
 const header = (title: string) => ({_type: 'pageHeader', title, variant: 'compact'})
 
+// The home of the prototype (`docs/design/prototipo/index.html`).
+const homeSections = [
+  {
+    _type: 'hero',
+    title: 'Il bene\ncircola.',
+    subtitle:
+      "Amici del Cuore Scaligera è l'associazione che a Verona tiene in movimento i cuori: camminate, eventi sportivi, prevenzione cardiovascolare.",
+    actions: keyed([join, toPage(PAGES.support, 'Sostienici', 'link')]),
+  },
+  {
+    _type: 'imageWithText',
+    background: 'vein',
+    curvedEdge: true,
+    anchor: 'chi-siamo',
+    title: 'Chi siamo',
+    statement:
+      "Siamo volontari che a Verona tengono vivo il cuore della comunità. Come il sangue, l'aiuto parte da chi può, arriva a chi serve e torna a tutti.",
+    text: paragraphs(
+      'Promuoviamo la prevenzione delle malattie cardiovascolari con camminate, eventi sportivi e momenti di informazione aperti a tutti.',
+    ),
+    actions: keyed([toPage(PAGES.association, 'La nostra storia', 'link')]),
+  },
+  {
+    _type: 'upcomingEvents',
+    anchor: 'eventi',
+    title: 'Prossimi eventi',
+    count: 6,
+    allEventsLink: toPage(PAGES.events, 'Tutto il calendario', 'link'),
+  },
+  {
+    _type: 'activityGrid',
+    background: 'artery',
+    anchor: 'attivita',
+    title: 'Le nostre attività',
+    variant: 'tabs',
+    activities: ['square', 'walk', 'meeting'].map((category) => ({
+      _key: key(),
+      ...ref(`seed-activity-${category}`),
+    })),
+    actions: keyed([
+      toPage(PAGES.events, 'Vedi gli eventi'),
+      toPage(PAGES.activities, 'Tutte le attività'),
+    ]),
+  },
+  {
+    _type: 'journey',
+    anchor: 'diventa-socio',
+    title: 'Diventa socio',
+    intro:
+      "La quota sostiene le attività dell'anno e ti dà voce nelle scelte dell'associazione. Quattro passaggi, dal primo contatto alla prima camminata insieme.",
+    action: toPage(PAGES.home, 'Inizia la richiesta', 'button', 'richiesta'),
+    membershipFormInFirstStep: true,
+    steps: keyed(
+      [
+        ['Compila la richiesta', 'Lasciaci nome e telefono: ti richiamiamo noi.', 'Due minuti'],
+        [
+          'Ti richiamiamo',
+          "Un volontario ti contatta, ti racconta l'associazione e risponde alle tue domande.",
+          'Entro pochi giorni',
+        ],
+        [
+          'Versi la quota',
+          "Con bonifico o in sede. L'importo annuale lo decide l'assemblea dei soci.",
+          "Una volta all'anno",
+        ],
+        [
+          'Partecipa',
+          'Camminate, eventi e incontri. La tessera ti dà anche diritto di voto in assemblea.',
+          'Da subito',
+        ],
+      ].map(([title, text, note]) => ({_type: 'step', title, text, note})),
+    ),
+  },
+  {
+    _type: 'fivePerThousand',
+    background: 'stone',
+    anchor: 'sostienici',
+    title: 'Fai circolare il bene',
+    variant: 'banner',
+    image: figure(
+      photos.office,
+      "Riunione di volontari in una sala con vista sull'Arena di Verona",
+    ),
+    actions: keyed([
+      toPage(PAGES.support, 'Dona con bonifico o PayPal', 'link', 'bonifico'),
+      toPage(PAGES.support, 'Scarica il modulo di donazione (PDF)', 'link', 'moduli'),
+    ]),
+  },
+  {
+    _type: 'latestNews',
+    anchor: 'news',
+    title: 'Ultime notizie',
+    count: 3,
+    allNewsLink: toPage(PAGES.news, 'Tutte le notizie', 'link'),
+  },
+  {
+    _type: 'quickContacts',
+    background: 'vein',
+    curvedEdge: true,
+    anchor: 'contatti',
+    title: 'Contatti',
+    writeToUsLink: writeToUs,
+  },
+]
+
 const pages = [
-  page(PAGES.home, 'Home', 'home', [
-    {
-      _type: 'hero',
-      title: 'Il bene\ncircola.',
-      subtitle: 'Contenuto di esempio.',
-      actions: keyed([join]),
+  {
+    ...page(PAGES.home, 'Home', 'home', homeSections),
+    seo: {
+      _type: 'seo',
+      title: 'Amici del Cuore Scaligera',
+      description:
+        "L'associazione di volontari che a Verona tiene in movimento i cuori: camminate, eventi sportivi e prevenzione cardiovascolare.",
     },
-    {_type: 'upcomingEvents', title: 'Prossimi eventi', count: 3},
-    {_type: 'quickContacts', title: 'Contatti', background: 'vein', curvedEdge: true},
-  ]),
+  },
+  page(PAGES.association, 'Associazione', 'associazione', [header('Associazione')]),
+  page(PAGES.activities, 'Attività', 'attivita', [header('Attività')]),
+  page(PAGES.events, 'Eventi', 'eventi', [header('Eventi')]),
+  page(PAGES.news, 'News', 'news', [header('News')]),
+  page(PAGES.support, 'Sostienici', 'sostienici', [header('Sostienici')]),
   page(PAGES.kitchenSink, 'Kitchen sink', 'kitchen-sink', kitchenSinkSections),
   page(PAGES.contacts, 'Contatti', 'contatti', [
     {_type: 'quickContacts', title: 'Contatti', isPageHeading: true, showEmail: true},
@@ -390,8 +521,11 @@ const navigation = {
   ...language,
   menu: keyed(
     [
-      [PAGES.kitchenSink, 'Kitchen sink'],
-      [PAGES.contacts, 'Contatti'],
+      [PAGES.association, 'Associazione'],
+      [PAGES.activities, 'Attività'],
+      [PAGES.events, 'Eventi'],
+      [PAGES.news, 'News'],
+      [PAGES.support, 'Sostienici'],
     ].map(([id, label]) => ({
       _type: 'menuItem',
       label,
