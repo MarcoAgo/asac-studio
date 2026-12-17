@@ -65,9 +65,11 @@ export const eventType = defineType({
     }),
     defineField({name: 'image', title: 'Immagine', type: 'figure', group: 'content'}),
     defineField({name: 'description', title: 'Descrizione', type: 'articleText', group: 'content'}),
+    // Hidden until the website reads it.
     defineField({
       name: 'featured',
       title: 'In evidenza',
+      hidden: true,
       type: 'boolean',
       group: 'content',
       initialValue: false,

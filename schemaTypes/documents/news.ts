@@ -79,9 +79,11 @@ export const newsType = defineType({
         }),
       ],
     }),
+    // Hidden until the website reads it.
     defineField({
       name: 'featured',
       title: 'In evidenza',
+      hidden: true,
       type: 'boolean',
       group: 'content',
       initialValue: false,
